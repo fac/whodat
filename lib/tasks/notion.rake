@@ -40,6 +40,12 @@ namespace :notion do
     client = Notion::Client.new
     database_id = ENV['NOTION_DATABASE_ID']
 
+    # Photo URLs come from cards anyone with edit access to the database can
+    # change. Headshots are a few MB at most, so refuse anything over 20 MB
+    # rather than fill the dyno's disk, and refuse URLs or redirects that point
+    # at private or internal addresses.
+    photo_download_options = { max_size: 20.megabytes, allow_private: false }
+
     results = client.database_query(database_id: database_id, sorts: [{ property: "Name", direction: "ascending" }]) do |page|
       page.results.each do |result|
         begin
@@ -61,8 +67,12 @@ namespace :notion do
             # There's an image in Notion
             if person.avatar.blank? || (person.avatar.filename.to_s != card.image_filename)
               # Download it and attach if we don't have one or it's different
-              image_io = Down::NetHttp.open(card.image_url)
-              person.avatar.attach(io: image_io, filename: card.image_filename)
+              photo = Down::NetHttp.download(card.image_url, **photo_download_options)
+              begin
+                person.avatar.attach(io: photo, filename: card.image_filename)
+              ensure
+                photo.close! # deletes the temporary file
+              end
               Rails.logger.info "Attached image #{card.image_filename} to #{person.name}"
             end
           else
