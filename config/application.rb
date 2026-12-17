@@ -1,19 +1,16 @@
 require_relative "boot"
 
 require "rails"
-
 # Every framework from rails/all except Action Cable, which the app doesn't use.
-%w[
-  active_record/railtie
-  active_storage/engine
-  action_controller/railtie
-  action_view/railtie
-  action_mailer/railtie
-  active_job/railtie
-  action_mailbox/engine
-  action_text/engine
-  rails/test_unit/railtie
-].each { |railtie| require railtie }
+require "active_record/railtie"
+require "active_storage/engine"
+require "action_controller/railtie"
+require "action_view/railtie"
+require "action_mailer/railtie"
+require "active_job/railtie"
+require "action_mailbox/engine"
+require "action_text/engine"
+require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
