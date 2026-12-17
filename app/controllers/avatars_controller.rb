@@ -5,7 +5,7 @@ class AvatarsController < ApplicationController
   include Authorization
 
   def show
-    person = Person.kept.find(params[:id])
+    person = Person.find(params[:id])
     return head :not_found unless person.avatar.attached?
 
     photo = person.avatar.variant(resize_to_fit: [800, 500]).processed
