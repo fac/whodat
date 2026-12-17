@@ -39,17 +39,32 @@ class LoginsControllerTest < ActiveSupport::TestCase
     assert_nil authenticate_with(identity)
   end
 
+  test "refuses a token that fails validation" do
+    assert_nil authenticate_with(GoogleSignIn::Identity::ValidationError.new("Token expired"))
+  end
+
   private
     # The google_sign_in gem hands the verified token to LoginsController#create
     # through the flash, which an integration test can't set, so call the
-    # authentication step directly with a stand-in for the decoded token.
-    def authenticate_with(identity)
+    # authentication step directly with a stand-in for the decoded token, or
+    # the error decoding it raises.
+    def authenticate_with(identity_or_error)
       controller = LoginsController.new
       controller.define_singleton_method(:flash) { { "google_sign_in" => { "id_token" => "token" } } }
 
-      GoogleSignIn::Identity.define_singleton_method(:new) { |_token| identity }
+      GoogleSignIn::Identity.define_singleton_method(:new) do |_token|
+        identity_or_error.is_a?(Exception) ? raise(identity_or_error) : identity_or_error
+      end
       controller.send(:authenticate_with_google)
     ensure
       GoogleSignIn::Identity.singleton_class.send(:remove_method, :new)
     end
+end
+
+class LoginsCallbackTest < ActionDispatch::IntegrationTest
+  test "visiting the callback directly sends you back to the login page" do
+    get create_login_path
+
+    assert_redirected_to new_login_path
+  end
 end
