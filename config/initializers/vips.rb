@@ -9,7 +9,7 @@
 require "vips"
 
 unless Vips.at_least_libvips?(8, 13)
-  raise "libvips #{Vips.version_string} is too old to block untrusted loaders; 8.13 or later is required"
+  raise LoadError, "libvips #{Vips.version_string} is too old to block untrusted loaders; 8.13 or later is required"
 end
 
 Vips.block_untrusted(true)
