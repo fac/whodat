@@ -1,15 +1,14 @@
 require_relative "boot"
 
 require "rails"
-# Every framework from rails/all except Action Cable, which the app doesn't use.
+# The frameworks from rails/all that the app uses. Action Cable, Action Mailbox
+# and Action Text are left out: nothing uses them, and each adds routes or code.
 require "active_record/railtie"
 require "active_storage/engine"
 require "action_controller/railtie"
 require "action_view/railtie"
 require "action_mailer/railtie"
 require "active_job/railtie"
-require "action_mailbox/engine"
-require "action_text/engine"
 require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
@@ -20,7 +19,8 @@ module Whodat
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.0
-    config.active_storage.variant_processor = :mini_magick
+    # libvips, locked down in config/initializers/vips.rb
+    config.active_storage.variant_processor = :vips
     # Photos are served by AvatarsController, which requires sign-in.
     config.active_storage.draw_routes = false
 

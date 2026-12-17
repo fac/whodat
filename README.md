@@ -17,6 +17,12 @@ Who 'Dat? is a straightforward Rails app.
 
 ### Set up the Rails app
 
+The app resizes photos with [libvips](https://www.libvips.org), version 8.13 or later, and won't boot without it. On a Mac:
+
+```bash
+brew install vips
+```
+
 Check out the repo then install the required gems:
 
 ```bash
@@ -77,6 +83,8 @@ bundle exec rails server
 You can view the app at http://localhost:3000. You'll need to log in via Google to play.
 
 ## Deploying to Heroku
+
+The app needs the heroku-26 stack (or later), which ships the libvips it uses to resize photos.
 
 Set `APP_HOSTS` to a comma-separated list of the domains the app is served on, including the `herokuapp.com` one if people use it. The app refuses requests for any other host, and the web server won't start in production without it:
 
