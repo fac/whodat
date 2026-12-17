@@ -84,6 +84,13 @@ class NotionExtract
     ""
   end
 
+  # When the person joined, for the Newbies category: the card's Joined date,
+  # or when the card was created if Joined isn't filled in. joined_date is ""
+  # rather than nil when missing, hence presence.
+  def joined_on
+    joined_date.presence || created_at
+  end
+
   def updated_at
     @node.last_edited_time
   rescue NoMethodError, TypeError
