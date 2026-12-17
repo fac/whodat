@@ -29,7 +29,10 @@ class WhoController < ApplicationController
     
     # Get total count for this scope to handle wraparound
     total_count = scope.count
-    
+
+    # Nobody to show in this category (e.g. no newbies this year)
+    return redirect_to(root_path) if total_count.zero?
+
     # Reset position if we've gone through all records
     if position >= total_count
       session[:position] = 0
