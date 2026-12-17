@@ -78,6 +78,12 @@ You can view the app at http://localhost:3000. You'll need to log in via Google 
 
 ## Deploying to Heroku
 
+Set `APP_HOSTS` to a comma-separated list of the domains the app is served on, including the `herokuapp.com` one if people use it. The app refuses requests for any other host, and the web server won't start in production without it:
+
+```
+heroku config:set APP_HOSTS=whodat.example.com,whodat-1234.herokuapp.com
+```
+
 If you're deploying to Heroku you'll need to configure `Active::Storage` to store the attachments in cloud storage. By default this is in DigitalOcean spaces (it's way easier to wrangle than S3).
 
 In `storage.yml` you can see the Digital Ocean storage options:
