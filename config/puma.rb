@@ -27,6 +27,12 @@
 threads_count = ENV.fetch("RAILS_MAX_THREADS", 3)
 threads threads_count, threads_count
 
+# Production restricts Host headers to APP_HOSTS (see config/environments/production.rb).
+# An empty list would turn that protection off, so don't serve without it.
+if ENV["RAILS_ENV"] == "production" && ENV["APP_HOSTS"].to_s.strip.empty?
+  raise "APP_HOSTS must be set in production: the comma-separated domains the app is served on"
+end
+
 # Specifies the `port` that Puma will listen on to receive requests; default is 3000.
 port ENV.fetch("PORT", 3000)
 

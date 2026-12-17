@@ -81,6 +81,8 @@ Rails.application.configure do
   # Enable DNS rebinding protection and other `Host` header attacks.
   # APP_HOSTS is a comma-separated list of the domains the app answers on, set
   # as a Heroku config var, e.g. "whodat.example.com,whodat-1234.herokuapp.com".
-  # Boot fails without it, so the protection can't be silently skipped.
-  config.hosts = ENV.fetch("APP_HOSTS").split(",").map(&:strip).reject(&:empty?)
+  # config/puma.rb refuses to start the web server without it, so the protection
+  # can't be silently skipped; other commands (rake tasks, credentials:edit)
+  # don't need it.
+  config.hosts = ENV.fetch("APP_HOSTS", "").split(",").map(&:strip).reject(&:empty?)
 end
