@@ -38,9 +38,4 @@ class AvatarsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
-
-  private
-    def attach_photo(person)
-      person.avatar.attach(io: File.open(Rails.root.join("public/icon.png")), filename: "icon.png")
-    end
 end

@@ -35,6 +35,11 @@ class ActionDispatch::IntegrationTest
     assert_redirected_to root_path, "sign-in failed"
   end
 
+  # People only appear in the game once they have a photo.
+  def attach_photo(person)
+    person.avatar.attach(io: File.open(Rails.root.join("public/icon.png")), filename: "icon.png")
+  end
+
   private
     def with_google_returning(identity)
       callbacks = GoogleSignIn::CallbacksController
