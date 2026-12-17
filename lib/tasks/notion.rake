@@ -52,11 +52,11 @@ namespace :notion do
           person.title = card.title
           person.team = card.department
           person.location = card.location
-          person.joined_date = card.joined_date || card.created_at
+          person.joined_date = card.joined_on
 
           person.save! # we need to save before attaching images so object exists
 
-          
+
           if card.image_url.present?
             # There's an image in Notion
             if person.avatar.blank? || (person.avatar.filename.to_s != card.image_filename)
@@ -97,116 +97,6 @@ namespace :notion do
         line = NotionExtract.from(result).to_s
         puts line
       end
-    end
-  end
-
-
-  # Walk the hierarchy of the block on the Who's Who page to extract properties.
-  # A card missing a property, or with one shaped differently, raises
-  # NoMethodError or TypeError on the way down; those fall back to a blank
-  # value. Anything else is a real failure and is left to propagate.
-  class NotionExtract
-    def self.from(node)
-      new(node)
-    end
-
-    def initialize(node)
-      @node = node
-    end
-
-    def notion_id
-      @node.id
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def archived?
-      @node.archived
-    end
-
-    def name_node_text
-      @node[:properties][:Name][:title][0][:text][:content]
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def title_node_text
-      @node[:properties][:"Job Title"][:rich_text][0][:text][:content]
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def name
-      name, _ = name_node_text.split("[")
-      name.strip if name
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def title
-      # If the title is in the Title property
-      return title_node_text unless title_node_text.blank?
-
-      # Or maybe it's in the name property e.g. John Smith [Software Engineer]
-      _, title = name_node_text.split("[")
-      return title.gsub("]", "").strip if title
-      ""
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def team
-      @node[:properties][:Team][:multi_select][0][:name]
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def department
-      @node[:properties][:Department][:select][:name]
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def location
-      @node[:properties][:Location][:select][:name]
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def joined_date
-      @node[:properties][:Joined][:date][:start]
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def created_at
-      @node.created_time
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def updated_at
-      @node.last_edited_time
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def image_url
-      @node&.cover&.file&.url || @node[:properties][:Attachments][:files][0][:file][:url]
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def image_filename
-      # Attachments have filenames: @node[:properties][:Attachments][:files][0][:name]
-      # Cover files don't unfortunately:
-      "#{name.downcase.gsub(/\W/, "_")[0..20]}-#{updated_at[0..9]}.jpg"
-    rescue NoMethodError, TypeError
-      ""
-    end
-
-    def to_s
-      "#{notion_id}, #{name}, #{title}, #{team}, #{department}, #{location}, #{image_url[-20..]}, #{image_filename}, #{joined_date}, #{created_at}, #{updated_at}"
     end
   end
 end
