@@ -23,7 +23,7 @@ class AvatarsControllerTest < ActionDispatch::IntegrationTest
 
   test "a removed person's photo is not found" do
     attach_photo(@person)
-    @person.discard!
+    @person.destroy_with_avatar!
     sign_in_as users(:one)
 
     get avatar_path(@person)

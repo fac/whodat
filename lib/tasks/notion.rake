@@ -1,5 +1,5 @@
 namespace :notion do
-  desc "Looks for Trello cards that have been archived (closed) and discards the person in the database"
+  desc "Deletes people, and their photos, whose Notion card has been deleted or archived"
   task clean: :environment do
     Rails.logger = Logger.new(STDOUT)
     Rails.logger.info "Cleaning database"
@@ -15,17 +15,17 @@ namespace :notion do
       end
     end
 
-    Person.kept.find_each do |person|
+    Person.find_each do |person|
       Rails.logger.info "Checking #{person.name}"
 
       card = notion_cards[person.notion_card_id]
       if card.nil?
         Rails.logger.info "Card not found. Deleting #{person.name}"
-        person.discard!
+        person.destroy_with_avatar!
       elsif card.archived?
         # This branch is probably exluded by the query above.
         Rails.logger.info "Card archived. Deleting #{person.name}"
-        person.discard!
+        person.destroy_with_avatar!
       end
     end
   end
