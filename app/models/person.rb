@@ -10,7 +10,10 @@ class Person < ApplicationRecord
 
   def random(scope, seed, position)
     transaction do
-      ActiveRecord::Base.connection.execute("SET SEED TO #{seed}")
+      # Postgres seeds must lie in [-1, 1]; bind the value rather than interpolate it.
+      self.class.connection.execute(
+        self.class.sanitize_sql_array(["SELECT setseed(?)", seed.to_f.clamp(-1.0, 1.0)])
+      )
 
       # Selects the user that is at a pseudo-random position
       # based on the seed
