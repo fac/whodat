@@ -67,4 +67,30 @@ class LoginsCallbackTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to new_login_path
   end
+
+  test "a company account signs in through the whole Google flow" do
+    sign_in_as users(:one)
+
+    get root_path
+
+    assert_response :success
+  end
+end
+
+class LogoutTest < ActionDispatch::IntegrationTest
+  test "logging out resets the whole session" do
+    sign_in_as users(:one)
+    get root_path # stores a game seed in the session alongside the sign-in
+    assert session[:random_seed]
+
+    delete login_path
+
+    assert_redirected_to root_path
+    assert_nil session[:user_id]
+    assert_nil session[:signed_in_at]
+    assert_nil session[:random_seed]
+
+    get root_path
+    assert_redirected_to new_login_path
+  end
 end

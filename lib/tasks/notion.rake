@@ -75,8 +75,9 @@ namespace :notion do
           end
           Rails.logger.info "Person #{person.name}, #{person.title}, #{person.team} updated"
 
-        rescue
-          Rails.logger.info "Could not update"
+        rescue StandardError => error
+          # Keep going with the other cards, but say which one failed and why.
+          Rails.logger.error "Could not update #{card&.name.inspect} (#{card&.notion_id}): #{error.class}: #{error.message}"
         end
       end
     end
@@ -100,7 +101,10 @@ namespace :notion do
   end
 
 
-  # Walk the hierarchy of the block on the Who's Who page to extract properties
+  # Walk the hierarchy of the block on the Who's Who page to extract properties.
+  # A card missing a property, or with one shaped differently, raises
+  # NoMethodError or TypeError on the way down; those fall back to a blank
+  # value. Anything else is a real failure and is left to propagate.
   class NotionExtract
     def self.from(node)
       new(node)
@@ -112,7 +116,7 @@ namespace :notion do
 
     def notion_id
       @node.id
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 
@@ -122,20 +126,20 @@ namespace :notion do
 
     def name_node_text
       @node[:properties][:Name][:title][0][:text][:content]
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 
     def title_node_text
       @node[:properties][:"Job Title"][:rich_text][0][:text][:content]
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 
     def name
       name, _ = name_node_text.split("[")
       name.strip if name
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 
@@ -147,49 +151,49 @@ namespace :notion do
       _, title = name_node_text.split("[")
       return title.gsub("]", "").strip if title
       ""
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 
     def team
       @node[:properties][:Team][:multi_select][0][:name]
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 
     def department
       @node[:properties][:Department][:select][:name]
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 
     def location
       @node[:properties][:Location][:select][:name]
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 
     def joined_date
       @node[:properties][:Joined][:date][:start]
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 
     def created_at
       @node.created_time
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 
     def updated_at
       @node.last_edited_time
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 
     def image_url
       @node&.cover&.file&.url || @node[:properties][:Attachments][:files][0][:file][:url]
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 
@@ -197,7 +201,7 @@ namespace :notion do
       # Attachments have filenames: @node[:properties][:Attachments][:files][0][:name]
       # Cover files don't unfortunately:
       "#{name.downcase.gsub(/\W/, "_")[0..20]}-#{updated_at[0..9]}.jpg"
-    rescue
+    rescue NoMethodError, TypeError
       ""
     end
 

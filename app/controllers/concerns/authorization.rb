@@ -1,14 +1,8 @@
 module Authorization
   extend ActiveSupport::Concern
 
-  class Error < StandardError; end
-
   included do
     before_action :require_login
-
-    rescue_from Error do |exception|
-      render "/public/404", status: 404, layout: "public"
-    end
   end
 
   private
